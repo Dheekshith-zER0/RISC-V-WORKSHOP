@@ -16,8 +16,8 @@ It follows the same structure as my [RTL Design & Synthesis Workshop](https://gi
 
 | Day | Topics | Labs |
 |---|---|---|
-| [**Day 1 – Introduction to RISC-V ISA and GNU compiler toolchain**](./Day_1_RISC-V_ISA_and_GNU_Toolchain/) | ISA as the language of the computer, apps → OS → compiler → assembler → binary → hardware, course content (pseudo, RV64I, RV64M, RV64F/D, ABI, stack pointer), 64-bit unsigned and signed (2's complement) numbers | **Session 1:** sum 1→N in C, `riscv64-unknown-elf-gcc` at `-O1` vs `-Ofast`, Spike run and debug (`until pc`, `reg`) · **Session 2:** largest unsigned/signed 64-bit values on Spike |
-| [**Day 2 – Introduction to ABI and basic verification flow**](./Day_2_ABI_and_Basic_Verification_Flow/) | Interfaces and the ABI (API / ABI / ISA / RTL layers), little vs big endian, doubleword addressing, `ld`/`add`/`sd`, I/R/S instruction formats, 32 registers and ABI names | **Session 3:** C calling an assembly function (`load`) on Spike → sum 1 to 9 = 45 · **Session 4:** the same program on the PicoRV32 Verilog CPU via `rv32im.sh` + iverilog → sum 1 to 2 = 3, `TRAP` |
+| [**Day 1 – Introduction to RISC-V ISA and GNU compiler toolchain**](./Day_1/) | ISA as the language of the computer, apps → OS → compiler → assembler → binary → hardware, course content (pseudo, RV64I, RV64M, RV64F/D, ABI, stack pointer), 64-bit unsigned and signed (2's complement) numbers | **Session 1:** sum 1→N in C, `riscv64-unknown-elf-gcc` at `-O1` vs `-Ofast`, Spike run and debug (`until pc`, `reg`) · **Session 2:** largest unsigned/signed 64-bit values on Spike |
+| [**Day 2 – Introduction to ABI and basic verification flow**](./Day_2/) | Interfaces and the ABI (API / ABI / ISA / RTL layers), little vs big endian, doubleword addressing, `ld`/`add`/`sd`, I/R/S instruction formats, 32 registers and ABI names | **Session 3:** C calling an assembly function (`load`) on Spike → sum 1 to 9 = 45 · **Session 4:** the same program on the PicoRV32 Verilog CPU via `rv32im.sh` + iverilog → sum 1 to 2 = 3, `TRAP` |
 
 ## Lab results at a glance
 
@@ -32,7 +32,7 @@ It follows the same structure as my [RTL Design & Synthesis Workshop](https://gi
 
 ## How to read this repository
 
-- Each day folder has one `README.md` with **Part A – Theory** (following the lecture videos in order, under their exact titles) and **Part B – Labs** (commands, screenshots, observed output and my analysis).
+- Each day folder has one `README.md` with **Part A – Theory** (following the lectures in order) and **Part B – Labs** (commands, screenshots, observed output and my analysis).
 - `images/theory/` holds the lecture slides that each theory section refers to. `images/lab/` holds my terminal screenshots, cropped to the terminal so they are readable.
 - `evidence/` in each day holds the **unedited, full-window** lab screenshots, named by capture timestamp, as proof of the runs.
 - `src/` holds the programs used in the labs, transcribed from those screenshots.

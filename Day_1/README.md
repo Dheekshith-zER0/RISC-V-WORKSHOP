@@ -1,12 +1,6 @@
-# RV Day 1 – Introduction to RISC-V ISA and GNU Compiler Toolchain
+# Day 1 – Introduction to RISC-V ISA and GNU Compiler Toolchain
 
 Day 1 starts from the basics. It covers what an ISA is and why it is called the *language of the computer*, how an application actually reaches the hardware, and what the rest of the course builds on: RISC-V → RTL → netlist → layout. Then it moves to the number side: how a 64-bit RISC-V machine represents unsigned and signed integers. After the theory I repeated the labs myself in a GitHub Codespace, using the RISC-V GNU toolchain and the Spike ISA simulator.
-
-| Sub-module | Videos |
-|---|---|
-| **RV-D1SK1** – Introduction to RISC-V basic keywords | RV_D1SK1_L1_Introduction · RV_D1SK1_L2_From Apps To Hardware · RV_D1SK1_L3_Detailed Description Of Course Content |
-| **RV-D1SK2** – Labwork for RISC-V software toolchain | RV_D1SK2_L1_C Program To Compute Sum From 1 to N · RV_D1SK2_L2_RISCV GCC compile And Disassemble · RV_D1SK2_L3_Spike Simulation And Debug |
-| **RV-D1SK3** – Integer number representation | RV_D1SK3_L1_64-bit Number System For Unsigned Numbers · RV_D1SK3_L2_64-bit Number System For Signed Numbers · RV_D1SK3_L3_Lab For Signed And Unsigned Numbers |
 
 **Contents:** [Part A – Theory](#part-a--theory) · [Part B – Labs](#part-b--labs) · [Key takeaways](#key-takeaways) · [Folder layout](#folder-layout)
 
@@ -14,7 +8,7 @@ Day 1 starts from the basics. It covers what an ISA is and why it is called the 
 
 # Part A – Theory
 
-## 1. RV_D1SK1_L1_Introduction
+## 1. Introduction to the ISA
 
 We got an introduction to the **ISA (Instruction Set Architecture)** and why it is called the **language of computers**. We also had a short recap on **HDL**: it has to sit between the RISC-V architecture (the specification) and the hardware layout, because something has to turn the specification into real logic.
 
@@ -32,7 +26,7 @@ RISC-V Architecture (ISA / assembly)  →  Implementation in RTL (picorv32 CPU c
   <img src="images/theory/01_riscv_architecture_to_layout.jpg" width="750" alt="RISC-V architecture to picorv32 implementation to qflow layout"/>
 </p>
 
-## 2. RV_D1SK1_L2_From Apps To Hardware
+## 2. How an application reaches the hardware
 
 This video covers how **application software** (a browser, Office apps, VirtualBox) ends up running on a **hardware core** such as the one in a laptop. The flowchart goes:
 
@@ -58,7 +52,7 @@ So the **instructions** are the **abstract interface** between a language like C
 
 The point of calling it *abstract* is that the ISA hides how the hardware is built. Day 2 picks this up again with the **ABI**, which is the same idea seen from the application's side.
 
-## 3. RV_D1SK1_L3_Detailed Description Of Course Content
+## 3. Course structure and Part 1 content
 
 Sir laid out the flow from **RISC-V instructions → RTL → netlist (the synthesized design) → hardware**, and split the course into three parts:
 
@@ -83,9 +77,9 @@ He then went through what **Part 1** covers, using compiled programs (integer an
 | **Application Binary Interface (ABI)** | register names like `a0`, `sp`, `ra` | How programs reach the registers and the system (covered in Day 2) |
 | **Memory allocation and stack pointer** | `addi sp,sp,-16`, `sd ra,8(sp)` | How a function reserves memory on the stack |
 
-> **Memory allocation and stack pointer (what I learned):** the **stack pointer `sp` (x2)** holds the address of the top of the stack. When a function starts it **allocates** its stack frame by moving `sp` down (`addi sp,sp,-16`) and saves what it must preserve, e.g. `sd ra,8(sp)`. Before returning it restores them (`ld ra,8(sp)`) and frees the frame (`addi sp,sp,16`). My own `sum1ton` lab compiled to exactly this pattern (see [Lab 1](#lab-1--session-1-rv-d1sk2--labwork-for-risc-v-software-toolchain)).
+> **Memory allocation and stack pointer (what I learned):** the **stack pointer `sp` (x2)** holds the address of the top of the stack. When a function starts it **allocates** its stack frame by moving `sp` down (`addi sp,sp,-16`) and saves what it must preserve, e.g. `sd ra,8(sp)`. Before returning it restores them (`ld ra,8(sp)`) and frees the frame (`addi sp,sp,16`). My own `sum1ton` lab compiled to exactly this pattern (see [Lab 1](#lab-1--session-1-risc-v-software-toolchain)).
 
-## 4. RV_D1SK3_L1_64-bit Number System For Unsigned Numbers
+## 4. Unsigned numbers in 64 bits
 
 Humans think in **decimal** and the computer works in **binary**, so we need a reliable way to convert between the two in both directions.
 
@@ -110,7 +104,7 @@ This is the "gazillion" number from the video, and it is exactly what my unsigne
 
 The video ended on a hook: *what about the sign?*
 
-## 5. RV_D1SK3_L2_64-bit Number System For Signed Numbers
+## 5. Signed numbers and 2's complement
 
 To store negative numbers the **MSB becomes the sign bit**: MSB `0` means positive, MSB `1` means negative. Negative numbers are stored in **2's complement**:
 
@@ -144,9 +138,9 @@ The video closed with the point that all of these operations on integers belong 
 
 The lab screenshots below are cropped to the terminal so they are readable. The unedited full-window captures are in [`evidence/`](./evidence/).
 
-## Lab 1 – Session 1: RV-D1SK2 – Labwork for RISC-V software toolchain
+## Lab 1 – Session 1: RISC-V software toolchain
 
-### RV_D1SK2_L1_C Program To Compute Sum From 1 to N
+### Step 1 – Writing the C program
 
 Wrote [`src/sum1ton.c`](./src/sum1ton.c) in `vi`. It is a plain loop adding 1 to `n = 100`:
 
@@ -154,7 +148,7 @@ Wrote [`src/sum1ton.c`](./src/sum1ton.c) in `vi`. It is a plain loop adding 1 to
   <img src="images/lab/01_sum1ton_c_source.png" width="650" alt="sum1ton.c in vi"/>
 </p>
 
-### RV_D1SK2_L2_RISCV GCC compile And Disassemble
+### Step 2 – Compiling with RISC-V GCC and reading the assembly
 
 First I ran it natively to get the reference answer, then compiled it for RISC-V and generated the assembly at `-O1`:
 
@@ -207,7 +201,7 @@ cat sum1ton.s
 - `li`, `call` and `jr` here are **pseudo instructions** (from the Part 1 table) that the assembler expands into real RV64I instructions.
 - Both listings open with `addi sp,sp,-16 / sd ra,8(sp)` and end with `ld ra,8(sp) / addi sp,sp,16`. That is the **stack-frame allocation** from Part A §3 in a real program.
 
-### RV_D1SK2_L3_Spike Simulation And Debug
+### Step 3 – Spike simulation and debug
 
 Compiled to an object and ran it again, then used Spike's **debug mode** to run up to a chosen program counter and inspect registers:
 
@@ -238,7 +232,7 @@ core   0: 0x00000000000100bc (0x3ba60613) addi    a2, a2, 954
 - Each instruction shows its **32-bit encoding** in brackets (`0xff010113`). This is the binary the assembler actually produced.
 - Single-stepping landed on `addi a2, a2, 954`, the second half of building 5050 that I had already seen in the assembly listing.
 
-## Lab 2 – Session 2: RV_D1SK3_L3_Lab For Signed And Unsigned Numbers
+## Lab 2 – Session 2: Largest signed and unsigned values
 
 Wrote two programs that print the largest and smallest values of 64-bit types, compiled them for RV64I and ran them on Spike.
 
@@ -289,7 +283,7 @@ lowest number represented by long long int is -2147483648
 ## Folder layout
 
 ```text
-Day_1_RISC-V_ISA_and_GNU_Toolchain/
+Day_1/
 ├── README.md
 ├── src/                 # programs used in the labs (transcribed from my terminal screenshots)
 │   ├── sum1ton.c
@@ -301,4 +295,4 @@ Day_1_RISC-V_ISA_and_GNU_Toolchain/
 └── evidence/            # unedited full-window lab screenshots (timestamped)
 ```
 
-[← Back to repository overview](../README.md) · [Day 2 →](../Day_2_ABI_and_Basic_Verification_Flow/README.md)
+[← Back to repository overview](../README.md) · [Day 2 →](../Day_2/README.md)

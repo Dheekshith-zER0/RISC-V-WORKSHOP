@@ -1,12 +1,6 @@
-# RV Day 2 – Introduction to ABI and Basic Verification Flow
+# Day 2 – Introduction to ABI and Basic Verification Flow
 
 Day 2 continues from Day 1. Now that we know the RV64I integer operations, the question is how a program actually *reaches* the processor's registers. That is the job of the **Application Binary Interface (ABI)**. From there the day moves into memory and endianness, the `ld` / `add` / `sd` instructions and their encoding, and the 32 registers with their ABI names. The labs then put this into practice. First I called a hand-written assembly function from C on Spike. Then I ran the same program on a real RISC-V CPU written in Verilog (**PicoRV32**), simulated with Icarus Verilog.
-
-| Sub-module | Videos |
-|---|---|
-| **RV-D2SK1** – Application Binary interface (ABI) | RV_D2SK1_L1_Introduction To Application Binary Interface · RV_D2SK1_L2_Memory Allocation For Double Words · RV_D2SK1_L3_Load, Add And Store Instructions With Example · RV_D2SK1_L4_Concluding 32-registers And Their Respective ABI Names |
-| **RV-D2SK2** – Lab work using ABI function calls | RV_D2SK2_L1_Study New Algorithm For Sum 1 to N Using ASM · RV_D2SK2_L2_Review ASM Function Call · RV_D2SK2_L3_Simulate New C Program With Function Call |
-| **RV-D2SK3** – Basic verification flow using iverilog | RV_D2SK3_L1_Lab To Run C-Program |
 
 **Contents:** [Part A – Theory](#part-a--theory) · [Part B – Labs](#part-b--labs) · [Key takeaways](#key-takeaways) · [Folder layout](#folder-layout)
 
@@ -14,7 +8,7 @@ Day 2 continues from Day 1. Now that we know the RV64I integer operations, the q
 
 # Part A – Theory
 
-## 1. RV_D2SK1_L1_Introduction To Application Binary Interface
+## 1. Interfaces and the ABI
 
 ### What is an interface?
 
@@ -52,7 +46,7 @@ Sir then asked: **why do both RV64 and RV32 have 32 registers?**
 
 > **My answer:** the register count is set by the **instruction encoding**, not by the data width. In every RV instruction format the register fields `rs1`, `rs2` and `rd` are **5 bits** wide (see §3), and 2^5 = **32**. XLEN only changes how wide each register is (32 bits in RV32, 64 bits in RV64). The number of registers that can be addressed stays the same.
 
-## 2. RV_D2SK1_L2_Memory Allocation For Double Words
+## 2. Storing doublewords in memory (endianness)
 
 A 64-bit register (XLEN = 64 for RV64, bit `XLEN−1 … 0`) can get its data in two ways:
 
@@ -78,7 +72,7 @@ Addressing follows from this. In the slide's example the LSB byte `10111111` sit
   <img src="images/theory/04_doubleword_byte_addressing.jpg" width="750" alt="Byte addresses m[0]..m[8] and doubleword addressing"/>
 </p>
 
-## 3. RV_D2SK1_L3_Load, Add And Store Instructions With Example
+## 3. Load, add, store and the instruction formats
 
 The main point: **we have very few registers (32) and a lot of memory**, so data is constantly **loaded** from memory into registers, worked on, and **stored** back. The example works on register **x8**:
 
@@ -110,7 +104,7 @@ Every instruction is 32 bits. The **opcode** together with the **function fields
 
 The S-type has no `rd` because a store writes to memory, not to a register. Its immediate is split around `rs2` so that `rs1` and `rs2` stay at the same bit positions in every format.
 
-## 4. RV_D2SK1_L4_Concluding 32-registers And Their Respective ABI Names
+## 4. The 32 registers and their ABI names
 
 The 32 registers `x0–x31` also have **ABI names**. These are the names a programmer (and the compiler's calling convention) uses:
 
@@ -145,9 +139,9 @@ This table is what the labs below rely on. The C caller passes arguments in `a0`
 
 Lab screenshots are cropped to the terminal. The unedited full-window captures are in [`evidence/`](./evidence/).
 
-## Lab 3 – Session 3: RV-D2SK2 – Lab work using ABI function calls
+## Lab 3 – Session 3: Calling an assembly function from C
 
-### RV_D2SK2_L1_Study New Algorithm For Sum 1 to N Using ASM
+### Step 1 – The algorithm
 
 Instead of letting C do the loop, `main` calls an **assembly function** `load(x, y)` that computes the sum and returns it, following the ABI:
 
@@ -162,7 +156,7 @@ main (C)                                   load (ASM)
   result ← a0                     ◀──      a0 = a4  ; ret   return sum
 ```
 
-### RV_D2SK2_L2_Review ASM Function Call
+### Step 2 – The C caller and the assembly function
 
 [`src/spike_samples/1to9_custom.c`](./src/spike_samples/1to9_custom.c) declares `extern int load(int x, int y);` and calls `load(0x0, count+1)` with `count = 9`:
 
@@ -184,7 +178,7 @@ main (C)                                   load (ASM)
 | `a3` | loop counter `i` |
 | `a4` | running sum |
 
-### RV_D2SK2_L3_Simulate New C Program With Function Call
+### Step 3 – Building and running on Spike
 
 Compiled the C file and the assembly file **together** into one RV64I executable and ran it on Spike:
 
@@ -215,9 +209,7 @@ The full disassembly (`objdump -d`) runs long because the executable also contai
 
 > **Debugging note:** my first attempt at `load.s` printed `Sum of number from 1 to 9 is 1`. That version did not set up the counter `a3` and the limit `a2` the way the lecture's algorithm does. Rewriting the function exactly as in the lecture (the version in `src/`) gave 45. It showed me how strictly the result depends on initialising registers correctly in assembly. Nothing does it for you the way C does.
 
-## Lab 4 – Session 4: RV-D2SK3 – Basic verification flow using iverilog
-
-### RV_D2SK3_L1_Lab To Run C-Program
+## Lab 4 – Session 4: Running the program on a RISC-V CPU in Verilog
 
 Up to here the program ran on **Spike**, an ISA simulator. This lab runs the same C + ASM program on a **RISC-V CPU written in Verilog** (PicoRV32). The C program is converted to a **hex file** that is loaded into the testbench's memory. The CPU executes it, and its output is printed through the testbench.
 
@@ -294,7 +286,7 @@ The target is **RV32IM** this time: PicoRV32 is a 32-bit core with the multiply 
 ## Folder layout
 
 ```text
-Day_2_ABI_and_Basic_Verification_Flow/
+Day_2/
 ├── README.md
 ├── src/                         # programs used in the labs (transcribed from my terminal screenshots)
 │   ├── spike_samples/           # Session 3 – Spike, RV64I
@@ -309,4 +301,4 @@ Day_2_ABI_and_Basic_Verification_Flow/
 └── evidence/                    # unedited full-window lab screenshots (timestamped)
 ```
 
-[← Day 1](../Day_1_RISC-V_ISA_and_GNU_Toolchain/README.md) · [Back to repository overview](../README.md)
+[← Day 1](../Day_1/README.md) · [Back to repository overview](../README.md)
