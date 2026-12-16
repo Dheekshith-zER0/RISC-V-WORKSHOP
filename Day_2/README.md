@@ -42,9 +42,9 @@ Application program  ──API──▶  Standard libraries  ──ABI (system c
 > - **From the processor's view:** the ABI fixes which registers carry function arguments and return values, which must be saved across calls and how the stack is used. Any compiled binary that follows these rules will run correctly.
 > - **From the user's/programmer's view:** the ABI is the set of named registers (`a0`, `sp`, `ra`, …) and the calling convention a program uses to talk to the system, without knowing how the core is built.
 
-Sir then asked: **why do both RV64 and RV32 have 32 registers?**
+### Why RV32 and RV64 both have 32 registers
 
-> **My answer:** the register count is set by the **instruction encoding**, not by the data width. In every RV instruction format the register fields `rs1`, `rs2` and `rd` are **5 bits** wide (see §3), and 2^5 = **32**. XLEN only changes how wide each register is (32 bits in RV32, 64 bits in RV64). The number of registers that can be addressed stays the same.
+The register count comes from the **instruction encoding**, not the data width. In every RV instruction format the register fields `rs1`, `rs2` and `rd` are **5 bits** wide (see §3), and 2^5 = **32**. XLEN only sets how wide each register is (32 bits in RV32, 64 bits in RV64), so the number of addressable registers stays the same.
 
 ## 2. Storing doublewords in memory (endianness)
 

@@ -77,7 +77,7 @@ He then went through what **Part 1** covers, using compiled programs (integer an
 | **Application Binary Interface (ABI)** | register names like `a0`, `sp`, `ra` | How programs reach the registers and the system (covered in Day 2) |
 | **Memory allocation and stack pointer** | `addi sp,sp,-16`, `sd ra,8(sp)` | How a function reserves memory on the stack |
 
-> **Memory allocation and stack pointer (what I learned):** the **stack pointer `sp` (x2)** holds the address of the top of the stack. When a function starts it **allocates** its stack frame by moving `sp` down (`addi sp,sp,-16`) and saves what it must preserve, e.g. `sd ra,8(sp)`. Before returning it restores them (`ld ra,8(sp)`) and frees the frame (`addi sp,sp,16`). My own `sum1ton` lab compiled to exactly this pattern (see [Lab 1](#lab-1--session-1-risc-v-software-toolchain)).
+**Memory allocation and stack pointer:** the **stack pointer `sp` (x2)** holds the address of the top of the stack. When a function starts it **allocates** its stack frame by moving `sp` down (`addi sp,sp,-16`) and saves what it must preserve, e.g. `sd ra,8(sp)`. Before returning it restores them (`ld ra,8(sp)`) and frees the frame (`addi sp,sp,16`). My own `sum1ton` lab compiled to exactly this pattern (see [Lab 1](#lab-1--session-1-risc-v-software-toolchain)).
 
 ## 4. Unsigned numbers in 64 bits
 
